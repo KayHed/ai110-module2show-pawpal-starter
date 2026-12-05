@@ -1,18 +1,38 @@
 # PawPal+ Project Reflection
 
+
 ## 1. System Design
+
+### Core User Actions
+
+1. Add and manage multiple pets under one owner.
+2. Create, edit, and schedule pet care tasks based on
+   time, duration, priority, and frequency.
+3. Generate a daily schedule and mark tasks as completed.
 
 **a. Initial design**
 
-- Briefly describe your initial UML design.
-- What classes did you include, and what responsibilities did you assign to each?
+My initial UML design consisted of four main classes:
+Owner, Pet, Task, and Scheduler. The Owner class manages
+multiple pets, while the Pet class stores information
+about each pet and its associated tasks. The Task class
+represents individual pet care activities and stores
+their scheduling information. The Scheduler class is
+responsible for organizing and managing tasks across
+all pets.
 
 **b. Design changes**
 
-- Did your design change during implementation?
-- If yes, describe at least one change and why you made it.
+After reviewing the initial architecture with ChatGPT
+and comparing it with the starter project requirements,
+I identified several missing attributes and methods.
+I expanded the Task class to include duration and
+priority, and the Owner class to include available
+time and preferences. I also added methods for editing
+tasks and generating daily schedules. These changes
+allow the system to consider real-world constraints
+while maintaining a simple four-class architecture.
 
----
 
 ## 2. Scheduling Logic and Tradeoffs
 
