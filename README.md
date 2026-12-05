@@ -55,21 +55,69 @@ Remaining available time: 75 minutes
 
 ## 🧪 Testing PawPal+
 
+The PawPal+ backend includes an automated pytest suite
+that verifies core functionality, scheduling algorithms,
+and important edge cases.
+
+### Running the Tests
+
 ```bash
-# Run the full test suite:
-pytest
-
-# Run with coverage:
-pytest --cov
+python -m pytest -v
 ```
 
-Sample test output:
+### Test Coverage
 
-```
-# Paste your pytest output here
-```
+- Task creation, editing, and completion
+- Chronological task sorting
+- Filtering by pet and completion status
+- Daily and weekly recurring tasks
+- Prevention of duplicate recurring tasks
+- Scheduling conflict detection
+- Time budget constraints
+- Priority-based scheduling
+- Owner preference handling
+- Empty schedules
+- Completed and future task exclusion
 
-## 📐 Smarter Scheduling
+### Test Results
+
+======================= test session starts =======================
+platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\kayqu\AppData\Local\Python\pythoncore-3.14-64\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\kayqu\ai110-module2show-pawpal-starter
+plugins: anyio-4.16.0
+collected 16 items                                                 
+
+tests/test_pawpal.py::test_task_completion PASSED            [  6%]
+tests/test_pawpal.py::test_task_addition PASSED              [ 12%]
+tests/test_pawpal.py::test_sorting PASSED                    [ 18%]
+tests/test_pawpal.py::test_filter_by_pet PASSED              [ 25%]
+tests/test_pawpal.py::test_daily_recurrence PASSED           [ 31%]
+tests/test_pawpal.py::test_weekly_recurrence PASSED          [ 37%]
+tests/test_pawpal.py::test_duplicate_recurrence PASSED       [ 43%]
+tests/test_pawpal.py::test_conflict_detection PASSED         [ 50%]
+tests/test_pawpal.py::test_adjacent_tasks PASSED             [ 56%]
+tests/test_pawpal.py::test_time_budget PASSED                [ 62%]
+tests/test_pawpal.py::test_priority_scheduling PASSED        [ 68%]
+tests/test_pawpal.py::test_owner_preferences PASSED          [ 75%]
+tests/test_pawpal.py::test_empty_schedule PASSED             [ 81%]
+tests/test_pawpal.py::test_completed_task_exclusion PASSED   [ 87%]
+tests/test_pawpal.py::test_future_task_exclusion PASSED      [ 93%]
+tests/test_pawpal.py::test_task_editing PASSED               [100%]
+
+======================= 16 passed in 0.12s ========================
+
+### Confidence Level
+
+★★★★☆ (4/5)
+
+All 16 automated tests passed successfully in 0.12 seconds.
+The tests verify the core object-oriented functionality,
+scheduling algorithms, recurring tasks, conflict detection,
+and important edge cases. Additional integration testing
+and more complex scheduling scenarios would further
+improve confidence in the system.
+
 
 
 ## 📐 Smarter Scheduling

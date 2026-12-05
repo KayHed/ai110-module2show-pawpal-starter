@@ -77,15 +77,30 @@ and maintainability over unnecessary optimization.
 
 ## 4. Testing and Verification
 
+## 4. Testing and Verification
+
 **a. What you tested**
 
-- What behaviors did you test?
-- Why were these tests important?
+I used pytest to verify the core functionality of the
+PawPal+ backend and its scheduling algorithms. The tests
+covered task completion, task addition, chronological
+sorting, filtering, daily and weekly recurrence, conflict
+detection, and scheduling constraints. I also tested
+edge cases such as empty schedules, repeated task
+completion, and future tasks. These tests were important
+because they allowed me to verify the business logic
+independently of the Streamlit interface.
 
 **b. Confidence**
 
-- How confident are you that your scheduler works correctly?
-- What edge cases would you test next if you had more time?
+I am confident in the core functionality of the scheduler
+because its major behaviors are covered by automated tests.
+However, passing tests does not guarantee that every possible
+scenario has been considered. Given more time, I would test
+larger schedules, tasks that cross midnight, invalid task
+attributes, and more complicated scheduling constraints.
+I would also implement automated integration tests for the
+Streamlit interface.
 
 ---
 
