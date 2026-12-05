@@ -1,6 +1,6 @@
 
-from dataclasses import dataclass, field
-from datetime import date
+from dataclasses import dataclass, field, replace
+from datetime import date, datetime, timedelta
 
 
 @dataclass
@@ -75,6 +75,7 @@ class Owner:
         return tasks
 
 
+
 class Scheduler:
     def __init__(self, owner: Owner):
         """Initialize the scheduler with a pet owner."""
@@ -82,36 +83,180 @@ class Scheduler:
 
     def get_today_tasks(self):
         """Retrieve tasks scheduled for today."""
-        today = date.today()
-        tasks = []
+        return [
+            (pet, task)
+            for pet, task in self.owner.get_all_tasks()
+            if task.due_date == date.today()
+        ]
+
+    def sort_by_time(self, tasks=None):
+        """Sort tasks chronologically by date and time."""
+        if tasks is None:
+            tasks = self.get_today_tasks()
+
+        return sorted(
+            tasks,
+            key=lambda item: (
+                item[1].due_date,
+                item[1].time
+            )
+        )
+
+    def filter_tasks(self, pet_name=None, completed=None):
+        """Filter tasks by pet name or completion status."""
+        results = []
 
         for pet, task in self.owner.get_all_tasks():
-            if task.due_date == today:
-                tasks.append((pet, task))
 
-        return tasks
+            if pet_name is not None:
+                if pet.name.lower() != pet_name.lower():
+                    continue
+
+            if completed is not None:
+                if task.completed != completed:
+                    continue
+
+            results.append((pet, task))
+
+        return results
 
     def mark_task_complete(self, pet: Pet, task: Task):
-        """Mark a scheduled task as completed."""
-        if not any(existing is pet for existing in self.owner.pets):
+        """Complete a task and create its next occurrence."""
+
+        if not any(p is pet for p in self.owner.pets):
             raise ValueError("Pet does not belong to this owner.")
 
-        if not any(existing is task for existing in pet.tasks):
+        if not any(t is task for t in pet.tasks):
             raise ValueError("Task does not belong to this pet.")
+
+        # Prevent duplicate recurring tasks.
+        if task.completed:
+            return
 
         task.mark_complete()
 
+        frequency = task.frequency.lower()
+
+        if frequency == "daily":
+            interval = timedelta(days=1)
+
+        elif frequency == "weekly":
+            interval = timedelta(weeks=1)
+
+        else:
+            return
+
+        # Schedule the next occurrence.
+        next_task = replace(
+            task,
+            due_date=max(date.today(), task.due_date) + interval,
+            completed=False
+        )
+
+        pet.add_task(next_task)
+
+    @staticmethod
+    def _overlaps(task1, task2):
+        """Check whether two task time intervals overlap."""
+
+        start1 = datetime.combine(
+            task1.due_date,
+            datetime.strptime(task1.time, "%H:%M").time()
+        )
+
+        start2 = datetime.combine(
+            task2.due_date,
+            datetime.strptime(task2.time, "%H:%M").time()
+        )
+
+        end1 = start1 + timedelta(
+            minutes=task1.duration_minutes
+        )
+
+        end2 = start2 + timedelta(
+            minutes=task2.duration_minutes
+        )
+
+        return start1 < end2 and start2 < end1
+
+    def detect_conflicts(self, tasks=None):
+        """Return warnings for overlapping pending tasks."""
+
+        if tasks is None:
+            tasks = self.get_today_tasks()
+
+        pending = [
+            (pet, task)
+            for pet, task in tasks
+            if not task.completed
+        ]
+
+        warnings = []
+
+        for i in range(len(pending)):
+            pet1, task1 = pending[i]
+
+            for j in range(i + 1, len(pending)):
+                pet2, task2 = pending[j]
+
+                if self._overlaps(task1, task2):
+                    warnings.append(
+                        f"Conflict: {pet1.name}'s "
+                        f"{task1.description} ({task1.time}) "
+                        f"overlaps with {pet2.name}'s "
+                        f"{task2.description} ({task2.time})."
+                    )
+
+        return warnings
+
     def generate_schedule(self):
-        """Build a basic daily plan within the available time."""
+        """Build a prioritized daily plan within constraints."""
+
+        priority_order = {
+            "high": 0,
+            "medium": 1,
+            "low": 2
+        }
+
+        pending = [
+            (pet, task)
+            for pet, task in self.get_today_tasks()
+            if not task.completed
+        ]
+
+        preference = self.owner.preferences.strip().lower()
+
+        # Prioritize importance, owner preference, then time.
+        pending.sort(
+            key=lambda item: (
+                priority_order.get(item[1].priority.lower(), 1),
+                0 if preference and preference in
+                item[1].description.lower() else 1,
+                item[1].time
+            )
+        )
+
         schedule = []
         remaining_minutes = self.owner.available_minutes
 
-        for pet, task in self.get_today_tasks():
-            if task.completed:
+        for pet, task in pending:
+
+            if task.duration_minutes <= 0:
                 continue
 
-            if 0 < task.duration_minutes <= remaining_minutes:
-                schedule.append((pet, task))
-                remaining_minutes -= task.duration_minutes
+            if task.duration_minutes > remaining_minutes:
+                continue
 
-        return schedule
+            conflict = any(
+                self._overlaps(task, scheduled_task)
+                for _, scheduled_task in schedule
+            )
+
+            if conflict:
+                continue
+
+            schedule.append((pet, task))
+            remaining_minutes -= task.duration_minutes
+
+        return self.sort_by_time(schedule)
+

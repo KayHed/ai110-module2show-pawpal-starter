@@ -71,14 +71,31 @@ Sample test output:
 
 ## 📐 Smarter Scheduling
 
-> Fill in once you've implemented scheduling logic.
+
+## 📐 Smarter Scheduling
+
+PawPal+ uses scheduling algorithms to organize pet care
+activities while considering real-world constraints.
 
 | Feature | Method(s) | Notes |
 |---------|-----------|-------|
-| Task sorting | | e.g., by priority, duration |
-| Filtering | | e.g., skip tasks if time runs out |
-| Conflict handling | | e.g., overlapping time slots |
-| Recurring tasks | | e.g., daily vs. weekly |
+| Task sorting | `Scheduler.sort_by_time()` | Sorts tasks chronologically by date and time. |
+| Filtering | `Scheduler.filter_tasks()` | Filters tasks by pet name and completion status. |
+| Conflict handling | `Scheduler.detect_conflicts()` | Detects overlapping tasks and returns warning messages. |
+| Recurring tasks | `Scheduler.mark_task_complete()` | Generates the next occurrence of daily and weekly tasks. |
+| Priority scheduling | `Scheduler.generate_schedule()` | Selects tasks based on priority, preferences, available time, and conflicts. |
+
+### Scheduling Strategy
+
+The scheduler uses a greedy algorithm to prioritize
+important activities while respecting the owner's
+available time. Activities that conflict with selected
+tasks or exceed the remaining time budget are excluded
+from the recommended schedule.
+
+Recurring tasks automatically generate a new incomplete
+task when their current occurrence is completed.
+
 
 ## 📸 Demo Walkthrough
 

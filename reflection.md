@@ -38,13 +38,26 @@ while maintaining a simple four-class architecture.
 
 **a. Constraints and priorities**
 
-- What constraints does your scheduler consider (for example: time, priority, preferences)?
-- How did you decide which constraints mattered most?
+The scheduler considers task priority, scheduled time,
+duration, completion status, and the owner's available
+care time. It prioritizes important activities before
+less urgent tasks and uses owner preferences to help
+resolve equal-priority choices. The scheduler also
+checks for overlapping activities to prevent the owner
+from being assigned conflicting tasks. The final
+schedule is displayed in chronological order.
 
 **b. Tradeoffs**
 
-- Describe one tradeoff your scheduler makes.
-- Why is that tradeoff reasonable for this scenario?
+I chose a greedy scheduling algorithm that selects
+higher-priority tasks first rather than evaluating
+every possible combination of activities. This keeps
+the implementation simple and understandable, but it
+does not guarantee the mathematically optimal schedule.
+I also used pairwise conflict detection because a
+typical pet owner manages a relatively small number
+of daily tasks. These tradeoffs favor readability
+and maintainability over unnecessary optimization.
 
 ---
 
