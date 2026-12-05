@@ -12,10 +12,10 @@ st.set_page_config(
 )
 
 st.title("🐾 PawPal+")
-st.caption("Your intelligent pet care management assistant.")
+st.caption("Intelligent pet care management and scheduling")
 
 
-# Initialize persistent application data.
+# Initialize application memory.
 if "owner" not in st.session_state:
     st.session_state.owner = Owner("Jordan")
 
@@ -42,159 +42,291 @@ owner.available_minutes = st.sidebar.number_input(
 )
 
 owner.preferences = st.sidebar.text_area(
-    "Care preferences",
-    value=owner.preferences
+    "Preferred task keyword or phrase",
+    value=owner.preferences,
+    help="Example: walk or medication. Used to break priority ties."
 )
 
+st.sidebar.divider()
+st.sidebar.caption("PawPal+ Smart Scheduling System")
 
-# Overview
+
+def save_changes():
+    """Preserve updated objects and refresh the interface."""
+    st.session_state.owner = owner
+    st.rerun()
+
+
+def task_fields(prefix, task=None):
+    """Display fields for creating or editing a task."""
+
+    description = st.text_input(
+        "Task description",
+        value=task.description if task else "",
+        key=f"{prefix}_description"
+    )
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        due_date = st.date_input(
+            "Due date",
+            value=task.due_date if task else date.today(),
+            key=f"{prefix}_date"
+        )
+
+        scheduled_time = st.time_input(
+            "Scheduled time",
+            value=time.fromisoformat(task.time)
+            if task else time(8, 0),
+            key=f"{prefix}_time"
+        )
+
+        duration = st.number_input(
+            "Duration (minutes)",
+            min_value=1,
+            max_value=240,
+            value=task.duration_minutes if task else 15,
+            key=f"{prefix}_duration"
+        )
+
+    with col2:
+        priorities = ["low", "medium", "high"]
+
+        priority = st.selectbox(
+            "Priority",
+            priorities,
+            index=priorities.index(task.priority)
+            if task else 1,
+            key=f"{prefix}_priority"
+        )
+
+        frequencies = ["Once", "Daily", "Weekly"]
+
+        frequency = st.selectbox(
+            "Frequency",
+            frequencies,
+            index=frequencies.index(task.frequency)
+            if task else 0,
+            key=f"{prefix}_frequency"
+        )
+
+    return {
+        "description": description.strip(),
+        "time": scheduled_time.strftime("%H:%M"),
+        "due_date": due_date,
+        "duration_minutes": int(duration),
+        "priority": priority,
+        "frequency": frequency
+    }
+
+
+# Dashboard
 st.subheader(f"Welcome, {owner.name}!")
 
 all_tasks = owner.get_all_tasks()
 
-col1, col2, col3 = st.columns(3)
+completed_count = sum(
+    task.completed for pet, task in all_tasks
+)
+
+col1, col2, col3, col4 = st.columns(4)
 
 col1.metric("Pets", len(owner.pets))
 col2.metric("Total Tasks", len(all_tasks))
-col3.metric(
-    "Completed Tasks",
-    sum(task.completed for pet, task in all_tasks)
-)
+col3.metric("Completed", completed_count)
+col4.metric("Pending", len(all_tasks) - completed_count)
 
 st.divider()
 
 
-# Add pets
-st.header("🐶 Manage Pets")
-
-with st.form("add_pet_form"):
-    pet_name = st.text_input("Pet name")
-
-    species = st.selectbox(
-        "Species",
-        ["Dog", "Cat", "Bird", "Rabbit", "Other"]
-    )
-
-    add_pet = st.form_submit_button("Add Pet")
-
-    if add_pet:
-        if not pet_name.strip():
-            st.error("Please enter a pet name.")
-
-        elif any(
-            pet.name.lower() == pet_name.strip().lower()
-            for pet in owner.pets
-        ):
-            st.error("A pet with that name already exists.")
-
-        else:
-            owner.add_pet(
-                Pet(pet_name.strip(), species)
-            )
-
-            st.rerun()
+# Main navigation
+pets_tab, tasks_tab, schedule_tab = st.tabs([
+    "🐶 Pets",
+    "📋 Tasks",
+    "📅 Smart Schedule"
+])
 
 
-# Display registered pets
-if owner.pets:
-    for pet in owner.pets:
-        st.write(
-            f"🐾 **{pet.name}** — {pet.species} "
-            f"({len(pet.tasks)} tasks)"
+# PET MANAGEMENT
+with pets_tab:
+
+    st.header("Manage Pets")
+
+    with st.form("add_pet_form", clear_on_submit=True):
+
+        pet_name = st.text_input("Pet name")
+
+        species = st.selectbox(
+            "Species",
+            ["Dog", "Cat", "Bird", "Rabbit", "Other"]
         )
-else:
-    st.info("Add your first pet to get started.")
 
+        if st.form_submit_button("Add Pet"):
 
-st.divider()
+            if not pet_name.strip():
+                st.error("Please enter a pet name.")
 
-
-# Schedule pet care tasks
-st.header("📋 Manage Tasks")
-
-if owner.pets:
-    selected_pet_name = st.selectbox(
-        "Select a pet",
-        [pet.name for pet in owner.pets],
-        key="selected_pet_name"
-    )
-
-    # Retrieve the actual pet object from the owner's collection.
-    selected_pet = next(
-        pet for pet in owner.pets
-        if pet.name == selected_pet_name
-    )
-
-    with st.form("add_task_form"):
-        description = st.text_input("Task description")
-
-        col1, col2 = st.columns(2)
-
-        with col1:
-            task_date = st.date_input(
-                "Due date",
-                value=date.today()
-            )
-
-            task_time = st.time_input(
-                "Scheduled time",
-                value=time(8, 0)
-            )
-
-            duration = st.number_input(
-                "Duration (minutes)",
-                min_value=1,
-                max_value=240,
-                value=15
-            )
-
-        with col2:
-            priority = st.selectbox(
-                "Priority",
-                ["low", "medium", "high"],
-                index=1
-            )
-
-            frequency = st.selectbox(
-                "Frequency",
-                ["Once", "Daily", "Weekly"]
-            )
-
-        add_task = st.form_submit_button("Add Task")
-
-        if add_task:
-            if not description.strip():
-                st.error("Please enter a task description.")
+            elif any(
+                pet.name.lower() == pet_name.strip().lower()
+                for pet in owner.pets
+            ):
+                st.error("A pet with that name already exists.")
 
             else:
-                task = Task(
-                    description=description.strip(),
-                    time=task_time.strftime("%H:%M"),
-                    due_date=task_date,
-                    duration_minutes=int(duration),
-                    priority=priority,
-                    frequency=frequency
+                owner.add_pet(
+                    Pet(pet_name.strip(), species)
                 )
 
-                selected_pet.add_task(task)
+                save_changes()
 
-                # Explicitly preserve the updated owner.
-                st.session_state.owner = owner
+    if owner.pets:
+        for pet in owner.pets:
+            with st.expander(
+                f"🐾 {pet.name} — {pet.species}"
+            ):
+                st.write(f"Total tasks: {len(pet.tasks)}")
 
-                st.rerun()
+                st.write(
+                    f"Completed: "
+                    f"{sum(task.completed for task in pet.tasks)}"
+                )
 
-else:
-    st.info("You must add a pet before scheduling tasks.")
+    else:
+        st.info("Add your first pet to get started.")
 
 
-# Display and complete tasks
-st.divider()
-st.header("✅ Task Status")
+# TASK MANAGEMENT
+with tasks_tab:
 
-all_tasks = owner.get_all_tasks()
+    st.header("Manage Tasks")
 
-if all_tasks:
-    for index, (pet, task) in enumerate(all_tasks):
+    if owner.pets:
+
+        pet_names = [
+            pet.name for pet in owner.pets
+        ]
+
+        selected_name = st.selectbox(
+            "Select a pet",
+            pet_names,
+            key="task_pet_selector"
+        )
+
+        selected_pet = next(
+            pet for pet in owner.pets
+            if pet.name == selected_name
+        )
+
+        with st.expander("➕ Add New Task", expanded=True):
+
+            with st.form("create_task_form"):
+
+                fields = task_fields("new")
+
+                if st.form_submit_button("Add Task"):
+
+                    if not fields["description"]:
+                        st.error("Enter a task description.")
+
+                    else:
+                        selected_pet.add_task(
+                            Task(**fields)
+                        )
+
+                        save_changes()
+
+        # Edit existing tasks.
+        with st.expander("✏️ Edit Existing Task"):
+
+            editable_tasks = [
+                task for task in selected_pet.tasks
+                if not task.completed
+            ]
+
+            if editable_tasks:
+
+                selected_index = st.selectbox(
+                    "Choose a task to edit",
+                    list(range(len(editable_tasks))),
+                    format_func=lambda index: (
+                        f"{editable_tasks[index].description} "
+                        f"({editable_tasks[index].due_date})"
+                    ),
+                    key=f"edit_selector_{selected_pet.name}"
+                )
+
+                selected_task = editable_tasks[selected_index]
+
+                edit_key = f"edit_{id(selected_task)}"
+
+                with st.form(edit_key):
+
+                    changes = task_fields(
+                        edit_key,
+                        selected_task
+                    )
+
+                    if st.form_submit_button("Save Changes"):
+
+                        if not changes["description"]:
+                            st.error("Enter a task description.")
+
+                        else:
+                            selected_pet.edit_task(
+                                selected_task,
+                                **changes
+                            )
+
+                            save_changes()
+
+            else:
+                st.info("No pending tasks available to edit.")
+
+    else:
+        st.info("Add a pet before scheduling tasks.")
+
+    st.divider()
+
+    # Task filtering
+    st.subheader("🔎 Filter Tasks")
+
+    filter_col1, filter_col2 = st.columns(2)
+
+    with filter_col1:
+        pet_filter = st.selectbox(
+            "Filter by pet",
+            [None] + [pet.name for pet in owner.pets],
+            format_func=lambda name: name or "All Pets"
+        )
+
+    with filter_col2:
+        status_filter = st.selectbox(
+            "Filter by status",
+            ["All", "Pending", "Completed"]
+        )
+
+    completion_filter = {
+        "All": None,
+        "Pending": False,
+        "Completed": True
+    }[status_filter]
+
+    filtered_tasks = scheduler.filter_tasks(
+        pet_name=pet_filter,
+        completed=completion_filter
+    )
+
+    filtered_tasks = scheduler.sort_by_time(
+        filtered_tasks
+    )
+
+    st.caption(
+        f"Showing {len(filtered_tasks)} matching tasks"
+    )
+
+    for pet, task in filtered_tasks:
+
         col1, col2 = st.columns([4, 1])
 
         with col1:
@@ -210,67 +342,153 @@ if all_tasks:
             )
 
         with col2:
+
             if task.completed:
                 st.success("Completed")
 
             elif st.button(
                 "Complete",
-                key=f"complete_{index}"
+                key=f"complete_{id(task)}"
             ):
                 scheduler.mark_task_complete(pet, task)
-                st.rerun()
 
-else:
-    st.info("No tasks have been scheduled.")
+                save_changes()
+
+    if not filtered_tasks:
+        st.info("No tasks match the selected filters.")
 
 
-# Generate today's schedule
-st.divider()
-st.header("📅 Today's Schedule")
+# SMART SCHEDULING
+with schedule_tab:
 
-if st.button(
-    "Generate Schedule",
-    type="primary"
-):
-    st.session_state.show_schedule = True
+    st.header("Today's Smart Schedule")
 
-if st.session_state.show_schedule:
-    schedule = scheduler.generate_schedule()
+    st.caption(
+        date.today().strftime("%A, %B %d, %Y")
+    )
 
-    if schedule:
-        rows = []
+    # Display conflict warnings.
+    conflicts = scheduler.detect_conflicts()
 
-        for pet, task in schedule:
-            rows.append({
-                "Time": task.time,
-                "Pet": pet.name,
-                "Task": task.description,
-                "Duration": task.duration_minutes,
-                "Priority": task.priority,
-                "Frequency": task.frequency
-            })
+    if conflicts:
+        st.subheader("⚠️ Scheduling Conflicts")
 
-        st.table(rows)
-
-        total_minutes = sum(
-            task.duration_minutes
-            for pet, task in schedule
-        )
-
-        st.success(
-            f"Scheduled {total_minutes} minutes of pet care."
-        )
-
-        st.caption(
-            f"Remaining available time: "
-            f"{owner.available_minutes - total_minutes} minutes"
-        )
+        for warning in conflicts:
+            st.warning(warning)
 
     else:
-        st.info(
-            "No pending tasks fit today's schedule."
-        )
+        st.success("No scheduling conflicts detected.")
+
+    if st.button(
+        "Generate Smart Schedule",
+        type="primary"
+    ):
+        st.session_state.show_schedule = True
+
+    if st.session_state.show_schedule:
+
+        schedule = scheduler.generate_schedule()
+
+        if schedule:
+
+            rows = []
+
+            for pet, task in schedule:
+                rows.append({
+                    "Time": task.time,
+                    "Pet": pet.name,
+                    "Activity": task.description,
+                    "Duration (min)": task.duration_minutes,
+                    "Priority": task.priority.title(),
+                    "Frequency": task.frequency
+                })
+
+            st.table(rows)
+
+            total_minutes = sum(
+                task.duration_minutes
+                for pet, task in schedule
+            )
+
+            remaining = (
+                owner.available_minutes - total_minutes
+            )
+
+            col1, col2, col3 = st.columns(3)
+
+            col1.metric(
+                "Scheduled Tasks",
+                len(schedule)
+            )
+
+            col2.metric(
+                "Scheduled Minutes",
+                total_minutes
+            )
+
+            col3.metric(
+                "Remaining Minutes",
+                remaining
+            )
+
+            if owner.available_minutes > 0:
+                st.progress(
+                    total_minutes / owner.available_minutes
+                )
+
+            st.success("Daily schedule generated successfully.")
+
+            # Explain the scheduling decisions.
+            with st.expander("🧠 Why this schedule?"):
+
+                st.write(
+                    "PawPal+ prioritizes high-priority activities, "
+                    "uses matching owner preferences to break ties, "
+                    "avoids overlapping tasks, and respects "
+                    "the available time budget."
+                )
+
+                for pet, task in schedule:
+                    st.write(
+                        f"- {task.description} for {pet.name}: "
+                        f"{task.priority} priority, "
+                        f"{task.duration_minutes} minutes, "
+                        f"scheduled at {task.time}."
+                    )
+
+        else:
+            st.info(
+                "No pending tasks fit today's schedule."
+            )
+
+        # Identify unscheduled pending tasks.
+        selected_ids = {
+            id(task) for pet, task in schedule
+        }
+
+        unscheduled = [
+            (pet, task)
+            for pet, task in scheduler.get_today_tasks()
+            if not task.completed
+            and id(task) not in selected_ids
+        ]
+
+        if unscheduled:
+            st.subheader("Unscheduled Tasks")
+
+            st.caption(
+                "These tasks were excluded by the "
+                "scheduler's time or conflict constraints."
+            )
+
+            for pet, task in unscheduled:
+                st.warning(
+                    f"{pet.name}: {task.description} "
+                    f"at {task.time}"
+                )
 
 
 st.divider()
-st.caption("PawPal+ | Intelligent Pet Care Management")
+st.caption(
+    "PawPal+ | Python • Object-Oriented Design • Streamlit"
+)

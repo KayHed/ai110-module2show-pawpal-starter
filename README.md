@@ -145,14 +145,74 @@ Recurring tasks automatically generate a new incomplete
 task when their current occurrence is completed.
 
 
+
+## ✨ Features
+
+- Manage multiple pets under a single owner.
+- Create and edit pet care activities.
+- Configure task dates, times, durations, priorities,
+  and recurrence frequencies.
+- Automatically sort activities chronologically.
+- Filter activities by pet and completion status.
+- Generate daily and weekly recurring tasks.
+- Detect overlapping activities and display warnings.
+- Generate a prioritized daily schedule within a time budget.
+- Use owner preferences to resolve equal-priority choices.
+- Track completed and pending activities.
+- Preserve application data during Streamlit interactions.
+- Verify backend functionality with 16 automated tests.
+
 ## 📸 Demo Walkthrough
 
-Describe your app in numbered steps so a reader can follow along without watching a video:
+1. Launch PawPal+ using:
 
-1. <!-- Describe this step -->
-2. <!-- Describe this step -->
-3. <!-- Describe this step -->
-4. <!-- Describe this step -->
-5. <!-- Add more steps as needed -->
+   `python -m streamlit run app.py`
 
-**Screenshot or video** *(optional)*: <!-- Insert a screenshot or link to a demo video here -->
+2. Enter the owner's name, available care time, and
+   preferred activities in the sidebar.
+
+3. Navigate to the Pets tab and register two pets,
+   such as Mochi and Luna.
+
+4. Open the Tasks tab and assign activities to each pet.
+   Specify the task's date, time, duration, priority,
+   and recurrence frequency.
+
+5. Filter activities by pet or completion status.
+   Existing pending tasks can also be edited.
+
+6. Navigate to the Smart Schedule tab and generate
+   a recommended daily schedule.
+
+7. Review any conflict warnings and unscheduled tasks.
+   Higher-priority activities are selected before
+   conflicting lower-priority activities.
+
+8. Review the schedule's total duration and remaining
+   available care time.
+
+9. Complete a daily or weekly recurring task and
+   observe the automatically generated next occurrence.
+
+## 🏗️ System Architecture
+
+The application separates its presentation layer
+from its business logic.
+
+- `app.py`: Streamlit user interface.
+- `pawpal_system.py`: Object-oriented backend and
+  scheduling algorithms.
+- `main.py`: Command-line demonstration.
+- `tests/test_pawpal.py`: Automated verification.
+- `diagrams/uml_draft.md`: Initial architecture.
+- `diagrams/uml_final.md`: Final system architecture.
+
+## ⚠️ Current Limitations
+
+- Application data is stored in Streamlit session state
+  rather than a permanent database.
+- Greedy scheduling does not guarantee a mathematically
+  optimal schedule.
+- Owner preferences use simple keyword or phrase matching.
+- Automated tests focus on backend functionality rather
+  than complete browser-based integration testing.

@@ -65,17 +65,28 @@ and maintainability over unnecessary optimization.
 
 **a. How you used AI**
 
-- How did you use AI tools during this project (for example: design brainstorming, debugging, refactoring)?
-- What kinds of prompts or questions were most helpful?
+I used ChatGPT throughout the development process to
+brainstorm the system architecture, generate UML diagrams,
+implement Python classes, develop scheduling algorithms,
+and create automated tests. Breaking the project into
+individual phases helped keep the development process
+organized. The most useful prompts provided specific
+requirements and existing code, allowing the AI to
+generate solutions that matched the project's architecture.
 
 **b. Judgment and verification**
 
-- Describe one moment where you did not accept an AI suggestion as-is.
-- How did you evaluate or verify what the AI suggested?
+One example of an AI suggestion that required modification
+was the initial Streamlit pet selection implementation.
+Although the application appeared functional, manual testing
+revealed that newly added tasks were not appearing correctly.
+I worked with the AI to revise the implementation so that
+the interface selected pets by name and retrieved their
+objects directly from the owner's collection. This experience
+demonstrated the importance of manually verifying AI-generated
+code instead of relying only on automated backend tests.
 
 ---
-
-## 4. Testing and Verification
 
 ## 4. Testing and Verification
 
@@ -108,12 +119,30 @@ Streamlit interface.
 
 **a. What went well**
 
-- What part of this project are you most satisfied with?
+I am most satisfied with the modular architecture and
+the implementation of the intelligent scheduling system.
+The project began with a UML diagram and gradually
+developed into a working application with a backend,
+interactive user interface, and automated test suite.
+All 16 automated tests passed successfully, demonstrating
+that the main scheduling behaviors worked as intended.
 
 **b. What you would improve**
 
-- If you had another iteration, what would you improve or redesign?
+In a future iteration, I would implement permanent data
+storage using a database so that users could retain their
+pets and schedules between sessions. I would also add
+notifications for upcoming activities, automated integration
+tests, and more advanced scheduling algorithms capable of
+evaluating alternative task arrangements.
 
 **c. Key takeaway**
 
-- What is one important thing you learned about designing systems or working with AI on this project?
+This project taught me that effective software development
+requires thoughtful architecture, incremental implementation,
+and continuous verification. AI can significantly accelerate
+development, but the human developer remains responsible
+for evaluating design decisions, testing functionality,
+and ensuring that the final system meets its requirements.
+Working as the lead architect means guiding the AI rather
+than simply accepting everything it produces.
